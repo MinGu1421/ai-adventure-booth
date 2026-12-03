@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>5학년 수학 공부 하네스</title>
+<title>수학 공부 하네스</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -106,12 +106,33 @@ details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;mi
 #asksug{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 6px}#asksug button{min-height:34px;font-size:13px;padding:0 10px;font-weight:400}
 #askf{display:flex;gap:6px;padding:8px 12px;border-top:1px solid var(--line)}#askf textarea{flex:1;min-height:44px;resize:none;font-size:15px;padding:8px 10px}#askf button{min-height:44px}
 @media(max-width:600px){#askbtn{padding:0 14px}}
+.mwrap{max-width:1040px;margin:0 auto;padding:28px 0 20px;display:flex;flex-direction:column;gap:28px}
+.mhead{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}.mhead h1{font-size:clamp(32px,6vw,52px);margin:0}
+.mtop{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+button.pill{border-radius:999px;background:var(--paper);min-height:44px;font-weight:400}
+.mgrid{display:grid;gap:24px}.mgrid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.mgrid.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:760px){.mgrid.two,.mgrid.three{grid-template-columns:1fr}}
+@media(min-width:420px) and (max-width:760px){.mgrid.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.gcard.on{order:-1}.gcard.off{min-height:0;padding:16px 20px;gap:6px}.gcard.off .gt{font-size:28px}.mcard.role{min-height:0}}
+.mcard,.gcard{display:flex;flex-direction:column;align-items:flex-start;gap:16px;text-align:left;height:auto;padding:clamp(22px,4vw,36px);background:var(--paper);color:var(--ink);border:2px solid var(--line);border-radius:22px;text-decoration:none;font:inherit;font-weight:400;transition:transform .15s,border-color .15s}
+.mcard.role{min-height:300px}
+.mcard:hover,.gcard.on:hover{border-color:var(--ink);transform:translateY(-2px)}
+.mcard:focus-visible,.gcard:focus-visible,a.mcard:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.mcard .ico{width:76px;height:76px;border-radius:20px;display:grid;place-items:center}.ico.red{background:var(--penbg);color:var(--pen)}.ico.blue{background:var(--bluebg);color:var(--blue)}
+.mcard .mt{font-family:Jua,sans-serif;font-size:40px;line-height:1.1}.ms{font-size:17px;color:var(--soft);line-height:1.6}
+.mcard .go{margin-top:auto;display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;background:var(--ink);color:var(--paper);font-weight:700;font-size:17px}.mcard .go.bluego{background:var(--blue)}
+.gcard{min-height:170px;gap:10px;padding:26px;border-radius:20px}.gcard .gt{font-family:Jua,sans-serif;font-size:40px;line-height:1}
+.gcard.on{border-color:var(--ok);cursor:pointer}.gcard.off{background:transparent;border-style:dashed;color:var(--soft)}
+.badge{margin-top:auto;padding:5px 12px;border-radius:999px;background:var(--line);font-size:14px;color:var(--soft)}.badge.ok{background:var(--okbg);color:var(--ok);font-weight:700}
+.mcard.sem{gap:14px;padding:28px;border-radius:20px}.mcard .srow{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;width:100%}.mcard .st{font-family:Jua,sans-serif;font-size:36px}
+.mcard ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:17px;line-height:1.5}
+@media(prefers-reduced-motion:reduce){.mcard,.gcard{transition:none}.mcard:hover,.gcard.on:hover{transform:none}}
 </style>
 </head>
 <body>
 <main id="app"><p>불러오는 중…</p></main>
-<script src="config.js?v=20261203b"></script>
-<script src="dg.js?v=20261203b"></script><script src="dg2.js?v=20261203b"></script><script src="c1.js?v=20261203b"></script><script src="c2.js?v=20261203b"></script><script src="c3.js?v=20261203b"></script><script src="c4.js?v=20261203b"></script><script src="c5.js?v=20261203b"></script><script src="c6.js?v=20261203b"></script><script src="c7.js?v=20261203b"></script><script src="c8.js?v=20261203b"></script><script src="c9.js?v=20261203b"></script><script src="c10.js?v=20261203b"></script><script src="c11.js?v=20261203b"></script><script src="c12.js?v=20261203b"></script>
-<script src="app.js?v=20261203b"></script>
+<script src="config.js?v=20261203c"></script>
+<script src="dg.js?v=20261203c"></script><script src="dg2.js?v=20261203c"></script><script src="c1.js?v=20261203c"></script><script src="c2.js?v=20261203c"></script><script src="c3.js?v=20261203c"></script><script src="c4.js?v=20261203c"></script><script src="c5.js?v=20261203c"></script><script src="c6.js?v=20261203c"></script><script src="c7.js?v=20261203c"></script><script src="c8.js?v=20261203c"></script><script src="c9.js?v=20261203c"></script><script src="c10.js?v=20261203c"></script><script src="c11.js?v=20261203c"></script><script src="c12.js?v=20261203c"></script>
+<script src="app.js?v=20261203c"></script>
 </body>
 </html>

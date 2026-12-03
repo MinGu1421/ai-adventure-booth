@@ -35,7 +35,7 @@ const LOCK='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><
 
 const app=document.getElementById('app');
 let me=false;try{me=sessionStorage.getItem('mh-me')===S.cls+'/'+S.no}catch(e){}
-let V={view:!S.cls||!S.pin?'login':me?'home':'confirm'};
+let V={view:!S.cls||!S.pin?'main':me?'home':'confirm'};
 const back=()=>`<button class="ghost" id="home">← 학습 지도로</button>`;
 const bindBack=()=>{const b=document.getElementById('home');if(b)b.onclick=()=>{V={view:'home'};render()}};
 const stepPills=cur=>`<div class="steps">${['개념','내 말로 설명','변형 문제','결과'].map((t,i)=>`<span class="${i===cur?'on':i<cur?'done':''}">${t}</span>`).join('')}</div>`;
@@ -45,19 +45,59 @@ const rvLabel=r=>`${r.gr} ${r.un} · ${r.t}`;
 function confirm(){
   app.innerHTML=`<div class="login sheet"><h1 style="font-size:30px">${S.no}번 ${esc(S.name)} 맞나요?</h1><p class="muted">${esc(S.clsName||S.cls)}</p><div class="row"><button id="yes">네, 저예요</button><button class="ghost" id="no">아니에요</button></div></div>`;
   document.getElementById('yes').onclick=()=>{try{sessionStorage.setItem('mh-me',S.cls+'/'+S.no)}catch(e){}V={view:'home'};render()};
-  document.getElementById('no').onclick=()=>{V={view:'login',other:true};render()};
+  document.getElementById('no').onclick=()=>{V={view:'main',other:true};render()};
 }
-function render(){updateAsk&&setTimeout(updateAsk,0);({confirm,login,home,learn,explain,quiz,result,notes,teacher,rlearn,xintro,xresult,myasks})[V.view]();try{window.scrollTo(0,0)}catch(e){}}
+function render(){updateAsk&&setTimeout(updateAsk,0);({main,grade,semPick,confirm,login,home,learn,explain,quiz,result,notes,teacher,rlearn,xintro,xresult,myasks})[V.view]();try{window.scrollTo(0,0)}catch(e){}}
 
+/* ---------- 메인화면: 학생·선생님 → 학년 → 학기 → 로그인 ---------- */
+const ARW='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const GRADES=[{g:1,s:'아직 준비 중이에요',b:'준비 중'},{g:2,s:'아직 준비 중이에요',b:'준비 중'},{g:3,s:'6학년 다음에 만들 예정이에요',b:'다음 차례'},{g:4,s:'6학년 다음에 만들 예정이에요',b:'다음 차례'},{g:5,open:true},{g:6,s:'곧 열려요. 지금 만들고 있어요',b:'준비 중'}];
+const semsOfGrade=g=>SEMS.filter(x=>x.id.startsWith(g+'-'));
+const unitsOfSem=sem=>UNITS.filter(u=>u.sem===sem);
+const topBar=(label,step)=>`<div class="mtop"><button class="ghost pill" id="mback">← ${label}</button><span class="muted">학생 · ${step}/2 단계</span></div>`;
+function main(){
+  const open=GRADES.filter(x=>x.open&&semsOfGrade(x.g).length).map(x=>`${x.g}학년 ${semsOfGrade(x.g).map(m=>m.id.split('-')[1]).join('·')}학기`);
+  app.innerHTML=`<div class="mwrap"><header class="mhead"><span class="muted">홍산초등학교 · 수학 공부 하네스</span>
+  <h1>내 말로 설명하고, <span class="hl">직접 풀어 보는</span> 수학</h1><p class="muted" style="font-size:18px;margin:0">누가 들어왔나요? 하나를 골라 주세요.</p></header>
+  <div class="mgrid two">
+  <button class="mcard role" id="m-stu"><span class="ico red"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/></svg></span>
+  <span class="mt">학생</span><span class="ms">내 학년을 골라 개념을 설명하고<br>변형 문제를 풀어요.</span><span class="go">학년 고르기 ${ARW}</span></button>
+  <a class="mcard role" href="dashboard.html"><span class="ico blue"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span>
+  <span class="mt">선생님</span><span class="ms">교사 대시보드에서 반 학생들의 진도,<br>설명, 시험 결과, 질문을 봐요.</span><span class="go bluego">대시보드로 가기 ${ARW}</span></a>
+  </div>
+  <p class="muted" style="text-align:center;font-size:15px;margin:0">지금 공부할 수 있는 학년: <b style="color:var(--ok)">${open.join(', ')}</b> · 6학년 구성 중 · 3~4학년 다음 차례</p></div>`;
+  document.getElementById('m-stu').onclick=()=>{V={view:'grade',other:V.other};render()};
+}
+function grade(){
+  app.innerHTML=`<div class="mwrap">${topBar('처음으로',1)}<header><h1>몇 학년인가요?</h1><p class="muted" style="font-size:18px;margin:0">열려 있는 학년을 골라요. 다른 학년은 차례대로 만들고 있어요.</p></header>
+  <div class="mgrid three">${GRADES.map(x=>{const ss=semsOfGrade(x.g);if(x.open&&ss.length){const n=ss.reduce((a,m)=>a+stOfSem(m.id).length,0),u=ss.reduce((a,m)=>a+unitsOfSem(m.id).length,0);
+    return `<button class="gcard on" data-g="${x.g}"><span class="gt">${x.g}학년</span><span class="ms">${ss.map(m=>m.id.split('-')[1]+'학기').join(' · ')} ${u}단원 ${n}차시</span><span class="badge ok">공부할 수 있어요 →</span></button>`}
+    return `<div class="gcard off" aria-disabled="true"><span class="gt">${x.g}학년</span><span class="ms">${x.s}</span><span class="badge">${x.b}</span></div>`}).join('')}</div>
+  <p class="muted" style="font-size:15px;margin:0">막히면 아래 학년 내용(전시학습)으로 자동으로 이어져요.</p></div>`;
+  document.getElementById('mback').onclick=()=>{V={view:'main',other:V.other};render()};
+  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{V={view:'semPick',g:+b.dataset.g,other:V.other};render()});
+}
+function semPick(){
+  const g=V.g||5,ss=semsOfGrade(g);
+  app.innerHTML=`<div class="mwrap">${topBar('학년 다시 고르기',2)}<header><h1>${g}학년 · 어느 학기를 공부할까요?</h1><p class="muted" style="font-size:18px;margin:0">학기는 따로 열려요. 고른 다음 학급 코드와 번호로 들어가요.</p></header>
+  <div class="mgrid two">${ss.map(m=>{const us=unitsOfSem(m.id),xn=examsOf(m.id).length,k=m.id.split('-')[1];
+    return `<button class="mcard sem" data-sem="${m.id}"><span class="srow"><span class="st">${k}학기</span><span class="muted">${us.length}단원 · ${stOfSem(m.id).length}차시${xn?` · 종합 시험 ${xn}개`:''}</span></span>
+    <ol>${us.map(u=>`<li>${esc(u.t)}</li>`).join('')}</ol><span class="go">${k}학기 시작 ${ARW}</span></button>`}).join('')}</div>
+  <p class="muted" style="font-size:15px;margin:0">이미 공부하던 학생은 다음부터 이 화면을 건너뛰고 하던 학기로 바로 이어져요.</p></div>`;
+  document.getElementById('mback').onclick=()=>{V={view:'grade',other:V.other};render()};
+  app.querySelectorAll('[data-sem]').forEach(b=>b.onclick=()=>{V={view:'login',pick:b.dataset.sem,other:V.other};render()});
+}
 function login(){
   const keep=!V.other;
-  app.innerHTML=`<div class="login sheet"><h1 style="font-size:32px">5학년 수학 공부 하네스</h1><p class="muted">선생님이 알려 준 학급 코드와 내 번호를 넣어요.</p>
+  const PS=SEMS.find(x=>x.id===V.pick);
+  app.innerHTML=`<div class="login"><button class="ghost pill" id="mback">← ${PS?'학기 다시 고르기':'처음으로'}</button></div><div class="login sheet" style="margin-top:12px"><h1 style="font-size:32px">${PS?esc(PS.t)+'<br>':''}수학 공부 하네스</h1><p class="muted">선생님이 알려 준 학급 코드와 내 번호를 넣어요.</p>
   <form id="f"><label for="lc">학급 코드</label><input id="lc" autocomplete="off" placeholder="예: HONGSAN5" value="${esc(S.cls)}" style="text-transform:uppercase">
   <label for="ln">번호</label><input id="ln" inputmode="numeric" placeholder="예: 7" value="${keep&&S.no?S.no:''}">
   <label for="lm">이름 (또는 별명)</label><input id="lm" maxlength="12" placeholder="예: 김하늘" value="${keep?esc(S.name):''}">
   <label for="lp">내 비밀번호 (숫자 4자리)</label><input id="lp" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="처음이면 지금 정해요">
   <p class="muted" style="margin:6px 0 0">처음 들어올 때 넣은 4자리가 내 비밀번호가 돼요. 잊어버리면 선생님께 말해요.</p>
   <div class="err" id="er"></div><div class="row"><button id="go" type="submit">시작하기</button></div></form></div>`;
+  document.getElementById('mback').onclick=()=>{V=PS?{view:'semPick',g:+PS.id[0],other:V.other}:{view:'main',other:V.other};render()};
   document.getElementById('lp').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4)};
   document.getElementById('f').onsubmit=async e=>{e.preventDefault();const $=id=>document.getElementById(id),er=$('er');
     const cls=$('lc').value.trim().toUpperCase(),no=+$('ln').value,name=$('lm').value.trim(),pin=$('lp').value;
@@ -68,7 +108,7 @@ function login(){
     $('go').disabled=true;er.textContent='확인하는 중…';
     try{const r=await api('mh_student_login',{p_class:cls,p_no:no,p_name:name,p_pin:pin});
       if(S.cls&&(S.cls!==cls||S.no!==no)){const q=S.q;S=blank();S.q=q}
-      S.cls=cls;S.clsName=r.class_name||'';S.no=no;S.name=name;S.pin=pin;S.pinBad=false;
+      S.cls=cls;S.clsName=r.class_name||'';if(PS)S.sem=PS.id;S.no=no;S.name=name;S.pin=pin;S.pinBad=false;
       S.q.forEach(x=>{if(x.who&&x.who.cls===cls&&x.who.no===no)x.who.pin=pin});
       (r.passed||[]).forEach(id=>{if(SID[id]){ss(id).passed=true;ss(id).ok=true}if(RID[id])rs(id).passed=true;if(XID[id]){xs(id).passed=true;xs(id).needPr=false}});
       Object.entries(r.exams||{}).forEach(([id,v])=>{if(!XID[id])return;const x=xs(id);x.tries=Math.max(x.tries,v.tries||0);x.best=Math.max(x.best||0,v.best||0);if(x.first==null)x.first=v.first});save();
@@ -96,7 +136,7 @@ function home(){
   <p class="muted">단원·차시 구성은 아이스크림 1~5학년 수학 차시 목록을 따랐고, 개념 설명과 문제는 이 프로그램이 새로 만든 것이에요.</p>`;
   syncBadge();
   app.querySelectorAll('[data-sem]').forEach(b=>b.onclick=()=>{S.sem=b.dataset.sem;save();render()});
-  document.getElementById('out').onclick=()=>{V={view:'login'};render()};
+  document.getElementById('out').onclick=()=>{V={view:'main'};render()};
   app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const sid=b.dataset.s;if(!stageOpen(sid)){document.getElementById('toast').innerHTML=`<div class="toast">${LOCK} ${esc(lockReason(sid))}</div>`;try{document.getElementById('toast').scrollIntoView({block:'center'})}catch(e){}return}
     if(!ss(sid).passed&&needsReview(sid)){V={view:'rlearn',rid:RVMAP[sid],from:sid};render();return}V={view:'learn',sid};render()});
   const on=(id,f)=>{const b=document.getElementById(id);if(b)b.onclick=f};
@@ -338,7 +378,7 @@ function askCtx(){const v=V.view;let sid=V.sid,rid=V.rid||(v==='rlearn'?V.rid:nu
   else if(sid&&SID[sid]){const s=SID[sid],u=UID[s.u];where=`${u.sem} ${u.t} · ${s.t}`;card=plainL(s.card,500);key='s:'+sid;mode=v==='explain'?'explain':v==='quiz'?'quiz':'home'}
   if(v==='quiz'&&V.set&&V.set[V.i]){const p=V.set[V.i];problem=plainL(p.q,240)+(p.opts?' 보기: '+p.opts.map(o=>plainL(o,40)).join(' / '):'');mode=V.rid?'review':'quiz'}
   return{where,card,problem,mode,key,stage:rid||sid||'home'}}
-function updateAsk(){let b=document.getElementById('askbtn');const show=S.cls&&S.pin&&!['login','confirm'].includes(V.view)&&!(V.view==='quiz'&&V.exam);
+function updateAsk(){let b=document.getElementById('askbtn');const show=S.cls&&S.pin&&!['main','grade','semPick','login','confirm'].includes(V.view)&&!(V.view==='quiz'&&V.exam);
   if(!b){document.body.insertAdjacentHTML('beforeend',`<button id="askbtn" aria-expanded="false" aria-controls="askpan"><span aria-hidden="true">?</span> 질문하기</button>
   <section id="askpan" role="dialog" aria-label="수학 도우미" hidden><header><b>수학 도우미</b><span class="muted" id="askwhere"></span><button id="askx" class="ghost" aria-label="닫기">✕</button></header>
   <div id="asklog" aria-live="polite"></div><div id="asksug"></div><form id="askf"><textarea id="askq" rows="2" maxlength="300" placeholder="헷갈리는 것을 물어보세요"></textarea><button id="asksend">보내기</button></form><div class="muted" style="font-size:12px;padding:0 12px 10px">정답은 알려 주지 않아요. 대신 생각하는 길을 같이 찾아요. 질문은 선생님도 볼 수 있어요. <a href="#" id="askhist">지난 질문 보기</a></div></section>`);
